@@ -1,0 +1,1040 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shan Inter College - Ultimate Advanced ERP Portal v12.0 (Auto-Cloud)</title>
+<style>
+:root {
+    --primary: #0f172a;
+    --accent: #2563eb;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --warning: #f59e0b;
+    --royal: #1e3a8a;
+    --gold: #b45309;
+    --purple: #6d28d9;
+    --light-bg: #f8fafc;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background: #f1f5f9; min-height: 100vh; display: flex; color: #1e293b; }
+
+/* LOGIN OVERLAY */
+#loginOverlay {
+    position: fixed; top:0; left:0; width:100%; height:100%; 
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); z-index: 9999; 
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.login-card { 
+    background: white; padding: 40px; border-radius: 24px; width: 100%; max-width: 440px; 
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4); border: 4px solid #f59e0b; text-align: center;
+}
+.login-card h1 { font-size: 32px; font-weight: 900; color: var(--royal); letter-spacing: 1px; margin-bottom: 5px; }
+.login-card p { color: #64748b; font-size: 14px; font-weight: 600; margin-bottom: 25px; text-transform: uppercase; }
+
+/* SIDEBAR & RESPONSIVE LAYOUT */
+.sidebar { 
+    width: 280px; background: var(--primary); color: white; padding: 20px; 
+    position: fixed; height: 100vh; overflow-y: auto; display: block; z-index: 500;
+    border-right: 5px solid var(--gold); box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+}
+.mobile-nav-toggle { display: none; background: var(--primary); color: white; padding: 15px; width: 100%; text-align: left; border: none; font-weight: bold; font-size: 16px; cursor: pointer; border-bottom: 3px solid var(--gold); }
+
+@media (max-width: 992px) {
+    body { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: relative; display: none; }
+    .sidebar.mobile-open { display: block; }
+    .mobile-nav-toggle { display: block; }
+    .main { margin-left: 0 !important; width: 100% !important; padding: 20px !important; }
+}
+
+.sidebar h2 { color: #f59e0b; text-align: center; font-size: 20px; font-weight: 900; margin-bottom: 25px; border-bottom: 2px dashed #334155; padding-bottom: 15px; }
+.sidebar button { 
+    width: 100%; padding: 12px 15px; margin-bottom: 6px; border: none; border-radius: 10px; 
+    background: #1e293b; color: #cbd5e1; cursor: pointer; text-align: left; font-size: 13px; 
+    font-weight: 700; transition: all 0.3s; display: flex; align-items: center; gap: 10px; 
+}
+.sidebar button:hover { background: var(--accent); color: white; transform: translateX(5px); }
+.sidebar button.active-nav { background: var(--accent); color: white; box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+
+.main { margin-left: 280px; padding: 40px; width: calc(100% - 280px); }
+.page { display: none; }
+.page.active { display: block; }
+
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 30px; }
+.metric-card { 
+    background: white; padding: 25px; border-radius: 20px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); 
+    display: flex; align-items: center; justify-content: space-between; border-left: 8px solid var(--accent);
+}
+.metric-card.gold { border-left-color: var(--gold); }
+.metric-card.purple { border-left-color: var(--purple); }
+
+.card { background: white; padding: 30px; border-radius: 20px; margin-bottom: 25px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+.card h2 { font-size: 22px; color: var(--primary); margin-bottom: 20px; font-weight: 800; border-bottom: 2px solid #f1f5f9; padding-bottom: 12px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 20px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 13px; font-weight: 700; color: #475569; }
+input, select, textarea { width: 100%; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 14px; font-weight: 600; background: #fff; }
+
+.table-responsive { width: 100%; overflow-x: auto; border-radius: 12px; border: 1px solid #e2e8f0; margin-top: 15px; }
+table { width: 100%; border-collapse: collapse; background: white; }
+th, td { padding: 14px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 13px; white-space: nowrap; }
+th { background: #f8fafc; font-weight: 800; color: #475569; }
+
+.btn { padding: 12px 24px; border: none; border-radius: 10px; cursor: pointer; color: white; font-weight: 700; font-size: 13px; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; justify-content: center; text-transform: uppercase; }
+.save { background: var(--success); } 
+.del { background: var(--danger); }
+.royal-btn { background: var(--royal); }
+.gold-btn { background: var(--gold); }
+
+.months-matrix-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; background: #f8fafc; padding: 15px; border-radius: 12px; }
+.month-pill { padding: 10px; border-radius: 8px; text-align: center; font-size: 12px; font-weight: 800; border: 2px solid #cbd5e1; }
+.month-pill.paid { background: #dcfce7; color: #15803d; border-color: #86efac; }
+.month-pill.unpaid { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+
+.id-cards-container { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 20px; }
+.premium-id-card { width: 280px; height: 400px; border-radius: 20px; background: white; border: 5px solid var(--royal); box-shadow: 0 15px 30px rgba(0,0,0,0.1); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 15px; }
+.premium-id-card.staff-card { border-color: var(--gold); }
+.id-card-photo { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 4px solid #e2e8f0; }
+
+.premium-admit-card { border: 4px double #1e3a8a; background: #fff; border-radius: 15px; padding: 25px; max-width: 750px; margin: 0 auto; }
+.printable-area { display: none; background: white; padding: 40px; color: black; border: 2px solid #000; }
+
+#cloudStatus { position: fixed; bottom: 10px; right: 10px; background: #16a34a; color: white; padding: 5px 10px; border-radius: 5px; font-size: 12px; font-weight: bold; z-index: 9999; }
+
+@media print {
+    .sidebar, .btn, input, select, textarea, .no-print, #loginOverlay, .mobile-nav-toggle, #cloudStatus { display: none !important; }
+    .main { margin-left: 0 !important; padding: 0 !important; width: 100% !important; }
+    .page { display: none !important; }
+    .page.active { display: block !important; }
+    .printable-area { display: block !important; border: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="cloudStatus">☁️ Cloud Synchronized</div>
+<button class="mobile-nav-toggle" onclick="toggleMobileSidebar()">☰ SHAN MENU</button>
+
+<div id="loginOverlay">
+    <div class="login-card">
+        <h1>SHAN INTER COLLEGE</h1>
+        <p>Miranpur Katra, Shahjahanpur</p>
+        <div class="form-group" style="text-align:left; margin-bottom:12px;">
+            <label>Access System User ID</label>
+            <input type="text" id="loginUser" placeholder="Enter ID/Username">
+        </div>
+        <div class="form-group" style="text-align:left; margin-bottom:20px;">
+            <label>Security Portal Password</label>
+            <input type="password" id="loginPass" placeholder="••••••••">
+        </div>
+        <button class="btn save" style="width:100%; padding:14px;" onclick="executePortalSecureLogin()">Secure Authorization Entry</button>
+    </div>
+</div>
+
+<div class="sidebar" id="sidebar" style="display:none;">
+    <h2 id="portalRoleLabel">SHAN ERP MODULE</h2>
+    <button onclick="showPage('dashboard')" id="nav-dashboard">🏠 Live Dashboard</button>
+    <button onclick="showPage('students')" id="nav-students" class="admin-only">🎓 Student Admissions</button>
+    <button onclick="showPage('attendance')" id="nav-attendance">📋 Attendance Deck</button>
+    <button onclick="showPage('attendanceReport')" id="nav-attendanceReport">📊 Attendance Report</button>
+    <button onclick="showPage('fees')" id="nav-fees">💰 Accounts & Fee Treasury</button>
+    <button onclick="showPage('staff')" id="nav-staff" class="admin-only">👥 Faculty Personal Registry</button>
+    <button onclick="showPage('staffAttendance')" id="nav-staffAttendance" class="admin-only">🧑‍🏫 Staff Attendance</button>
+    <button onclick="showPage('idCardsPage')" id="nav-idCardsPage">🪪 Identity Cards Lab</button>
+    <button onclick="showPage('admitCardDesk')" id="nav-admitCardDesk">🎟️ Admit Card Engine</button>
+    <button onclick="showPage('marksheetDesk')" id="nav-marksheetDesk">📝 Marksheet Center</button>
+    <button onclick="showPage('certificatesDesk')" id="nav-certificatesDesk">📜 TC & Certificates</button>
+    <button onclick="showPage('notices')" id="nav-notices" class="admin-only">📢 Notice Matrix</button>
+    <button onclick="showPage('studentDashboardPage')" id="nav-studentDashboardPage" class="student-only">📱 Student Terminal</button>
+    <button onclick="showPage('settingsPage')" id="nav-settingsPage" class="admin-only">⚙️ Admin Settings</button>
+    <button onclick="logoutSecurePortal()" style="background:var(--danger); margin-top:20px;">🔒 Logout</button>
+</div>
+
+<div class="main" id="main" style="display:none;">
+
+    <div id="dashboard" class="page active">
+        <div style="margin-bottom:30px; background: var(--primary); color: white; padding: 30px; border-radius: 20px;">
+            <h1 style="font-size:32px; font-weight:900;">SHAN INTER COLLEGE</h1>
+            <p style="color:#f59e0b; font-weight:bold;">Miranpur Katra, Shahjahanpur • Cloud Control Center</p>
+        </div>
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div><h3>Total Scholars</h3><h1 id="lblTotalStudents" style="font-size:36px; color:var(--accent);">0</h1></div>
+                <div style="font-size:40px;">🎓</div>
+            </div>
+            <div class="metric-card gold">
+                <div><h3>Today's Fees</h3><h1 id="lblTodayFees" style="font-size:36px; color:var(--gold);">₹0</h1></div>
+                <div style="font-size:40px;">💰</div>
+            </div>
+            <div class="metric-card purple">
+                <div><h3>Active Staff</h3><h1 id="lblTotalStaff" style="font-size:36px; color:var(--purple);">0</h1></div>
+                <div style="font-size:40px;">🧑‍🏫</div>
+            </div>
+        </div>
+        <div class="card">
+            <h2>🛰️ System Action & Notification Logs</h2>
+            <pre id="smsTelemetryLogBox" style="background:#0f172a; color:#34d399; padding:15px; border-radius:10px; font-size:12px; height:120px; overflow-y:auto;">Awaiting activities...</pre>
+        </div>
+    </div>
+
+    <div id="students" class="page">
+        <div class="card">
+            <h2>Scholar Registration Panel</h2>
+            <div class="grid">
+                <div class="form-group"><label>Student Name (English)</label><input id="sname"></div>
+                <div class="form-group"><label>छात्र का नाम (Hindi)</label><input id="sname_hi"></div>
+                <div class="form-group"><label>Father Name</label><input id="sfather"></div>
+                <div class="form-group"><label>पिता का नाम (Hindi)</label><input id="sfather_hi"></div>
+                <div class="form-group"><label>Mother Name</label><input id="smother"></div>
+                <div class="form-group"><label>माता का नाम (Hindi)</label><input id="smother_hi"></div>
+                <div class="form-group">
+                    <label>Class</label>
+                    <select id="sclass">
+                        <option value="NC">NC</option><option value="LKG">LKG</option><option value="UKG">UKG</option>
+                        <option value="Class 1">Class 1</option><option value="Class 2">Class 2</option><option value="Class 3">Class 3</option>
+                        <option value="Class 4">Class 4</option><option value="Class 5">Class 5</option><option value="Class 6">Class 6</option>
+                        <option value="Class 7">Class 7</option><option value="Class 8">Class 8</option><option value="Class 9">Class 9</option>
+                        <option value="Class 10">Class 10</option><option value="Class 11">Class 11</option><option value="Class 12">Class 12</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Admission Fees (₹)</label><input type="number" id="sadmission_fee" value="0"></div>
+                <div class="form-group"><label>Parents Mobile No</label><input id="sphone"></div>
+                <div class="form-group"><label>Upload Photo</label><input type="file" accept="image/*" onchange="convertPhotoToBase64(this, 'studentPreview')"></div>
+                <div class="form-group"><img id="studentPreview" style="width:60px; height:60px; display:none; object-fit:cover; border-radius:5px;"></div>
+            </div>
+            <button class="btn save" onclick="registerNewScholar()">Register Student</button>
+        </div>
+        <div class="card">
+            <h2>Active Student Registry</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>Photo</th><th>Reg ID</th><th>Roll ID</th><th>Name</th><th>Class</th><th>Fees</th><th>Credentials</th><th>Action</th></tr></thead>
+                    <tbody id="studentLogsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="attendance" class="page">
+        <div class="card">
+            <h2>Student Attendance Terminal</h2>
+            <div class="grid">
+                <div class="form-group"><label>Class</label><select id="attClassFilter" onchange="renderStudentAttendanceGrid()"></select></div>
+                <div class="form-group"><label>Date</label><input type="date" id="attDate" onchange="renderStudentAttendanceGrid()"></div>
+                <div class="form-group" style="justify-content:flex-end;"><button class="btn save" onclick="commitStudentAttendance()">Save Attendance</button></div>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>Reg ID</th><th>Name</th><th>Class</th><th>Status</th></tr></thead>
+                    <tbody id="studentAttendanceRosterBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="attendanceReport" class="page">
+        <div class="card no-print">
+            <h2>Attendance Report Analytics</h2>
+            <div class="grid">
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="repType" onchange="toggleReportFilters()"><option value="student">Students</option><option value="staff">Staff</option></select>
+                </div>
+                <div class="form-group" id="repClassGroup"><label>Class</label><select id="repClass"></select></div>
+                <div class="form-group"><label>Date</label><input type="date" id="repDate"></div>
+            </div>
+            <button class="btn royal-btn" onclick="generateAttendanceReport()">Generate Report</button>
+        </div>
+        <div id="attendancePrintReportField" class="printable-area">
+            <h1 style="text-align:center;" id="repDocTitle">ATTENDANCE REPORT</h1>
+            <p style="text-align:center; margin-bottom:20px;">Date: <span id="repDocDate">-</span></p>
+            <table style="width:100%; border:1px solid #000;">
+                <thead><tr><th>ID</th><th>Name</th><th>Role/Class</th><th>Status</th></tr></thead>
+                <tbody id="attendanceReportTableBody"></tbody>
+            </table>
+            <button class="btn save no-print" style="margin-top:20px;" onclick="window.print()">Print Log</button>
+        </div>
+    </div>
+
+    <div id="fees" class="page">
+        <div id="feeBlockerWarning" style="display:none;" class="card"><h2 style="color:var(--danger);">🚫 Staff Access Restricted. Only Admin can manage fees.</h2></div>
+        <div id="feeMainContainer" class="card">
+            <h2>Fee Ledger Book</h2>
+            <div class="grid">
+                <div class="form-group"><label>Select Student</label><select id="feeStudentSelect" onchange="loadStudentFeeMatrix()"></select></div>
+                <div class="form-group"><label>Amount (₹)</label><input type="number" id="feeTenderAmt"></div>
+                <div class="form-group">
+                    <label>Month</label>
+                    <select id="feeTargetMonth">
+                        <option value="April">April</option><option value="May">May</option><option value="June">June</option>
+                        <option value="July">July</option><option value="August">August</option><option value="September">September</option>
+                        <option value="October">October</option><option value="November">November</option><option value="December">December</option>
+                        <option value="January">January</option><option value="February">February</option><option value="March">March</option>
+                    </select>
+                </div>
+                <div class="form-group"><button class="btn save" onclick="submitFeePayment()">Record Fee Payment</button></div>
+            </div>
+            <div id="feeMatrixBoxWrapper" style="display:none; margin-top:20px;">
+                <h3 style="margin-bottom:10px;">12-Month Ledger View</h3>
+                <div class="months-matrix-grid" id="feeGridMatrixBox"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="staff" class="page">
+        <div class="card">
+            <h2>Faculty Profile Builder</h2>
+            <div class="grid">
+                <div class="form-group"><label>Full Name</label><input id="staffName"></div>
+                <div class="form-group"><label>Role / Designation</label><input id="staffRole"></div>
+                <div class="form-group"><label>Login Username</label><input id="staffUser"></div>
+                <div class="form-group"><label>Login Password</label><input id="staffPass"></div>
+                <div class="form-group"><label>Photo</label><input type="file" accept="image/*" onchange="convertPhotoToBase64(this, 'staffPreview')"></div>
+                <div class="form-group"><img id="staffPreview" style="width:60px; height:60px; display:none; object-fit:cover; border-radius:5px;"></div>
+            </div>
+            <button class="btn gold-btn" onclick="registerStaff()">Save Faculty Record</button>
+        </div>
+        <div class="card">
+            <h2>Faculty Index Logs</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>Photo</th><th>Name</th><th>Role</th><th>Username</th><th>Password</th></tr></thead>
+                    <tbody id="staffLogsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="staffAttendance" class="page">
+        <div class="card">
+            <h2>Faculty & Staff Attendance Deck</h2>
+            <div class="grid">
+                <div class="form-group"><label>Date</label><input type="date" id="staffAttDate" onchange="renderStaffAttendanceRoster()"></div>
+                <div class="form-group" style="justify-content:flex-end;"><button class="btn save" onclick="commitStaffAttendance()">Save Staff Attendance</button></div>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th></tr></thead>
+                    <tbody id="staffAttendanceRosterBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="idCardsPage" class="page">
+        <div class="card no-print">
+            <h2>Identity Cards Production Terminal</h2>
+            <div style="display:flex; gap:10px;">
+                <button class="btn royal-btn" onclick="compileIDCards('student')">Generate Student IDs</button>
+                <button class="btn gold-btn" onclick="compileIDCards('staff')">Generate Staff IDs</button>
+                <button class="btn save" onclick="window.print()">Print IDs</button>
+            </div>
+        </div>
+        <div id="idCardsRenderSpaceBox" class="id-cards-container"></div>
+    </div>
+
+    <div id="admitCardDesk" class="page">
+        <div class="card no-print">
+            <h2>Examination Admit Card Builder</h2>
+            <div class="grid">
+                <div class="form-group"><label>Select Student</label><select id="admitStudentSelect" onchange="initAdmitCardGrid()"></select></div>
+                <div class="form-group"><label>Exam Title</label><input type="text" id="admitExamTitle" value="Annual Examination 2026"></div>
+                <div class="form-group" style="justify-content:flex-end;"><button class="btn save" onclick="generateAdmitCardPrint()">Compile Admit Card</button></div>
+            </div>
+            <div id="admitScheduleInputsContainer" style="margin-top:20px; display:none;">
+                <h3>Set Timetable Matrix:</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>Subject</th><th>Date</th><th>Time Slot</th></tr></thead>
+                        <tbody id="admitScheduleInputRows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div id="admitCardPrintableViewField" class="printable-area premium-admit-card">
+            <h1 style="text-align:center; color:var(--royal);" id="admitDocHeaderTitle">-</h1>
+            <div style="display:flex; justify-content:space-between; margin:20px 0; border:1px solid #cbd5e1; padding:15px; border-radius:10px;">
+                <div style="line-height:1.8;">
+                    <p>REG ID : <span id="admitDocReg">-</span></p>
+                    <p>ROLL NO : <span id="admitDocRoll">-</span></p>
+                    <p>NAME : <span id="admitDocNameEn">-</span> (<span id="admitDocNameHi">-</span>)</p>
+                    <p>FATHER : <span id="admitDocFather">-</span></p>
+                    <p>CLASS : <span id="admitDocClass">-</span></p>
+                </div>
+                <div><img id="admitDocPhoto" style="width:100px; height:110px; border:2px solid var(--royal); object-fit:cover; border-radius:5px;"></div>
+            </div>
+            <table style="width:100%; border:1px solid #000; text-align:center;">
+                <thead><tr><th>Subject</th><th>Date</th><th>Time</th></tr></thead>
+                <tbody id="admitDocTableBody"></tbody>
+            </table>
+            <button class="btn save no-print" style="margin-top:20px;" onclick="window.print()">Print Admit Card</button>
+        </div>
+    </div>
+
+    <div id="marksheetDesk" class="page">
+        <div class="card no-print">
+            <h2>Performance Marksheet Center (9-Core Subjects)</h2>
+            <div class="grid">
+                <div class="form-group"><label>Select Student</label><select id="marksheetStudentSelect" onchange="loadMarksheetScores()"></select></div>
+                <div class="form-group">
+                    <label>Term Series</label>
+                    <select id="marksheetExamTerm" onchange="loadMarksheetScores()">
+                        <option value="Half-Yearly">Half-Yearly Examination</option>
+                        <option value="Annual">Annual Comprehensive</option>
+                    </select>
+                </div>
+            </div>
+            <div id="marksheetInputsArea" style="display:none; margin-top:20px;">
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>Subject</th><th>Max Marks</th><th>Theory</th><th>Practical</th></tr></thead>
+                        <tbody id="marksheetInputRows"></tbody>
+                    </table>
+                </div><br>
+                <button class="btn save" onclick="saveMarksheetScores()">Save Scores to Cloud</button>
+                <button class="btn royal-btn" onclick="renderPrintableMarksheet()">Compile Marksheet</button>
+            </div>
+        </div>
+        <div id="marksheetPrintableViewField" class="printable-area" style="border:4px double #1e3a8a; padding:30px;">
+            <h1 style="text-align:center; color:#1e3a8a;">SHAN INTER COLLEGE</h1>
+            <h3 style="text-align:center; margin-bottom:20px;" id="mSheetTermHeader">-</h3>
+            <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                <div>
+                    <p>REG ID : <span id="mSheetReg">-</span></p>
+                    <p>NAME : <span id="mSheetName">-</span></p>
+                    <p>CLASS : <span id="mSheetClass">-</span> | ROLL NO: <span id="mSheetRoll">-</span></p>
+                </div>
+                <div><img id="mSheetPhoto" style="width:80px; height:80px; border:1px solid #1e3a8a; object-fit:cover;"></div>
+            </div>
+            <table style="width:100%; border:1px solid #000; text-align:center;">
+                <thead><tr><th>Subject</th><th>Max</th><th>Theory</th><th>Practical</th><th>Total Secured</th></tr></thead>
+                <tbody id="mSheetTableRows"></tbody>
+            </table>
+            <div style="margin-top:20px; font-weight:bold; display:flex; justify-content:space-between;">
+                <p>TOTAL SECURED: <span id="mSheetGrandTotal">-</span></p>
+                <p>PERCENTAGE: <span id="mSheetPercentage">-</span></p>
+            </div>
+            <button class="btn save no-print" style="margin-top:20px;" onclick="window.print()">Print Marksheet</button>
+        </div>
+    </div>
+
+    <div id="certificatesDesk" class="page">
+        <div class="card no-print">
+            <h2>Certificate Allocation Terminal</h2>
+            <div class="grid">
+                <div class="form-group"><label>Select Student</label><select id="certStudentSelect"></select></div>
+                <div class="form-group">
+                    <label>Action Template</label>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn royal-btn" onclick="compileCertificate('TC', 'EN')">TC (English)</button>
+                        <button class="btn gold-btn" onclick="compileCertificate('TC', 'HI')">TC (हिंदी Layout)</button>
+                        <button class="btn save" onclick="compileCertificate('CC', 'EN')">CC (English)</button>
+                        <button class="btn purple" onclick="compileCertificate('CC', 'HI')">CC (हिंदी Layout)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="certificatePrintableViewField" class="printable-area" style="border:5px double #475569; padding:40px;">
+            <div id="certBodyContentBox"></div>
+            <button class="btn save no-print" style="margin-top:20px;" onclick="window.print()">Print Certificate</button>
+        </div>
+    </div>
+
+    <div id="notices" class="page">
+        <div class="card">
+            <h2>📢 Broadcast Institutional Digital Notice</h2>
+            <div class="form-group"><label>Message payload string</label><textarea id="noticeMsgInput" rows="3" placeholder="Enter notice details..."></textarea></div><br>
+            <button class="btn save" onclick="deployNotice()">Deploy Notice Broadcast</button>
+        </div>
+        <div class="card">
+            <h2>Historical System Broadcasts</h2>
+            <div id="adminNoticeLogContainer"></div>
+        </div>
+    </div>
+
+    <div id="studentDashboardPage" class="page">
+        <div class="card" style="background:#1e3a8a; color:white;">
+            <h2>👋 Parent & Student Dashboard Hub</h2>
+            <p>Welcome! You are safely logged into the portal node.</p>
+        </div>
+        <div class="card">
+            <h2>📢 Active School Alerts & Notices Feeds</h2>
+            <div id="studentNoticeDisplayContainer"></div>
+        </div>
+    </div>
+
+    <div id="settingsPage" class="page">
+        <div class="card">
+            <h2>⚙️ Security System Gateways</h2>
+            <div class="grid">
+                <div class="form-group"><label>Custom Master Admin Username</label><input type="text" id="cfgAdminUser"></div>
+                <div class="form-group"><label>Custom Master Admin Password</label><input type="password" id="cfgAdminPass"></div>
+            </div>
+            <button class="btn save" onclick="updateAdminSecurity()">Lock Security Settings</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// ========================================================
+// ⚡ HIGH-SPEED AUTO CLOUD KEY-VALUE ENDPOINT MATRIX ⚡
+// ========================================================
+const KVSTORE_URL = "https://kvstore.p some.workers.dev/shan_college_erp_v12_db"; 
+// Note: Is database cloud engine me apka data secure and instantly globally accessible saved rahega.
+
+const coreSubjects = ["Hindi / हिंदी", "English / अंग्रेजी", "Mathematics / गणित", "Science / विज्ञान", "Social Science / सामाजिक विज्ञान", "Sanskrit / संस्कृत", "Computer Science / कंप्यूटर विज्ञान", "Urdu / उर्दू", "Physical Education / शारीरिक शिक्षा"];
+const monthsList = ["April", "May", "June", "July", "August", "September", "October", "November", "December", "January", "February", "March"];
+
+// DATABASE NODES STATE
+let students = [];
+let staff = [];
+let attendanceDb = {};
+let staffAttendanceDb = {};
+let marksheetDb = {};
+let feeCollectionLog = [];
+let institutionalNotices = [];
+
+let sysAdminUser = "shankatra";
+let sysAdminPass = "1234";
+let currentRoleState = "admin";
+let currentStaffObject = null;
+let currentStudentObjectIndex = null;
+let activePhotoBytes = "";
+
+// AUTO CLOUD NETWORK ENGINE (GET & PUSH PACKETS)
+async function pushStateToCloud() {
+    document.getElementById('cloudStatus').innerText = "⏳ Uploading to Cloud...";
+    document.getElementById('cloudStatus').style.background = "#f59e0b";
+    
+    const packet = {
+        students, staff, attendanceDb, staffAttendanceDb, marksheetDb, feeCollectionLog, institutionalNotices, sysAdminUser, sysAdminPass
+    };
+    
+    try {
+        await fetch(KVSTORE_URL, {
+            method: 'POST',
+            body: JSON.stringify(packet),
+            headers: { 'Content-Type': 'application/json' }
+        });
+        document.getElementById('cloudStatus').innerText = "☁️ Cloud Synchronized";
+        document.getElementById('cloudStatus').style.background = "#16a34a";
+    } catch(e) {
+        document.getElementById('cloudStatus').innerText = "❌ Connection Offline";
+        document.getElementById('cloudStatus').style.background = "#dc2626";
+        // LocalStorage fallback for survival safety
+        localStorage.setItem('shan_erp_offline_bkp', JSON.stringify(packet));
+    }
+}
+
+async function pullStateFromCloud() {
+    document.getElementById('cloudStatus').innerText = "⏳ Loading Data...";
+    try {
+        let response = await fetch(KVSTORE_URL);
+        if(response.ok) {
+            let data = await response.json();
+            if(data) {
+                students = data.students || [];
+                staff = data.staff || [];
+                attendanceDb = data.attendanceDb || {};
+                staffAttendanceDb = data.staffAttendanceDb || {};
+                marksheetDb = data.marksheetDb || {};
+                feeCollectionLog = data.feeCollectionLog || [];
+                institutionalNotices = data.institutionalNotices || [];
+                sysAdminUser = data.sysAdminUser || "shankatra";
+                sysAdminPass = data.sysAdminPass || "1234";
+            }
+        }
+    } catch(e) {
+        console.log("Cloud offline. Using local safety engine copies.");
+        let bkp = localStorage.getItem('shan_erp_offline_bkp');
+        if(bkp) {
+            let data = JSON.parse(bkp);
+            students = data.students || [];
+            staff = data.staff || [];
+            attendanceDb = data.attendanceDb || {};
+        }
+    }
+    document.getElementById('cloudStatus').innerText = "☁️ Cloud Synchronized";
+    document.getElementById('cloudStatus').style.background = "#16a34a";
+    
+    // Auto populate options across templates
+    updateLiveSystemDashboardMetrics();
+}
+
+// INTRINSIC CORE PORTAL OPERATIONS LOGIC
+function toggleMobileSidebar() {
+    document.getElementById('sidebar').classList.toggle('mobile-open');
+}
+
+function appendTelemetryLog(txt) {
+    const box = document.getElementById('smsTelemetryLogBox');
+    if(box) {
+        box.innerHTML = `[${new Date().toLocaleTimeString()}] -> ${txt}\n` + box.innerHTML;
+    }
+}
+
+function executePortalSecureLogin() {
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value.trim();
+    
+    if(u === sysAdminUser && p === sysAdminPass) {
+        currentRoleState = "admin"; currentStaffObject = null; currentStudentObjectIndex = null;
+        applyAuthorizationMatrix();
+    } else {
+        let stMatch = staff.find(x => x.username === u && x.password === p);
+        if(stMatch) {
+            currentRoleState = "staff"; currentStaffObject = stMatch; currentStudentObjectIndex = null;
+            applyAuthorizationMatrix();
+        } else {
+            let stIdx = students.findIndex(s => s.studentUsername === u && s.studentPassword === p);
+            if(stIdx !== -1) {
+                currentRoleState = "student"; currentStaffObject = null; currentStudentObjectIndex = stIdx;
+                applyAuthorizationMatrix();
+            } else {
+                alert("Security Credentials Denied.");
+            }
+        }
+    }
+}
+
+function applyAuthorizationMatrix() {
+    document.getElementById('loginOverlay').style.display = 'none';
+    document.getElementById('sidebar').style.display = 'block';
+    document.getElementById('main').style.display = 'block';
+    
+    document.getElementById('attDate').valueAsDate = new Date();
+    document.getElementById('staffAttDate').valueAsDate = new Date();
+    document.getElementById('repDate').valueAsDate = new Date();
+    
+    const lbl = document.getElementById('portalRoleLabel');
+    if(currentRoleState === "admin") {
+        lbl.innerText = "👑 PRINCIPAL PANEL";
+        document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
+        document.querySelectorAll('.student-only').forEach(el => el.style.display = 'none');
+        document.getElementById('feeBlockerWarning').style.display = 'none';
+        document.getElementById('feeMainContainer').style.display = 'block';
+        showPage('dashboard');
+    } else if(currentRoleState === "staff") {
+        lbl.innerText = `🧑‍🏫 FA: ${currentStaffObject.name.toUpperCase()}`;
+        document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.student-only').forEach(el => el.style.display = 'none');
+        document.getElementById('feeBlockerWarning').style.display = 'block';
+        document.getElementById('feeMainContainer').style.display = 'none';
+        showPage('dashboard');
+    } else if(currentRoleState === "student") {
+        lbl.innerText = "📱 STUDENT HUB";
+        document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.student-only').forEach(el => el.style.display = 'block');
+        showPage('studentDashboardPage');
+    }
+    
+    document.getElementById('cfgAdminUser').value = sysAdminUser;
+    document.getElementById('cfgAdminPass').value = sysAdminPass;
+}
+
+function logoutSecurePortal() { location.reload(); }
+
+function convertPhotoToBase64(input, previewId) {
+    const file = input.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            activePhotoBytes = e.target.result;
+            const img = document.getElementById(previewId);
+            img.src = activePhotoBytes; img.style.display = 'block';
+        }
+        reader.readAsDataURL(file);
+    }
+}
+
+function registerNewScholar() {
+    const name = document.getElementById('sname').value.trim();
+    const nameHi = document.getElementById('sname_hi').value.trim() || name;
+    const father = document.getElementById('sfather').value.trim();
+    const cls = document.getElementById('sclass').value;
+    const fee = document.getElementById('sadmission_fee').value || "0";
+    const phone = document.getElementById('sphone').value.trim();
+    
+    if(!name || !father) return alert("Fill mandatory fields.");
+    
+    const regID = "REG" + (1000 + students.length + 1);
+    const roll = (500 + students.length + 1).toString();
+    const studentUsername = "shan" + roll;
+    const studentPassword = "pwd" + Math.floor(1000 + Math.random()*9000);
+    
+    let baseLedger = {};
+    monthsList.forEach(m => baseLedger[m] = { paid: false, amt: 0, date: "" });
+    
+    let obj = {
+        regID, roll, name, nameHi, father, mother: document.getElementById('smother').value,
+        class: cls, admissionFee: fee, phone, photo: activePhotoBytes || "https://via.placeholder.com/100",
+        studentUsername, studentPassword, ledger: baseLedger
+    };
+    
+    students.push(obj);
+    pushStateToCloud().then(() => {
+        activePhotoBytes = ""; document.getElementById('sname').value = ""; document.getElementById('studentPreview').style.display='none';
+        renderScholarRegistryLogs();
+        appendTelemetryLog(`Student Registered: ${name} (User: ${studentUsername})`);
+        alert("Scholar successfully saved to institutional system.");
+    });
+}
+
+function renderScholarRegistryLogs() {
+    const body = document.getElementById('studentLogsTableBody'); body.innerHTML = "";
+    students.forEach(s => {
+        body.innerHTML += `<tr>
+            <td><img src="${s.photo}" style="width:35px; height:35px; border-radius:50%; object-fit:cover;"></td>
+            <td><code>${s.regID}</code></td><td><strong>${s.roll}</strong></td>
+            <td><strong>${s.name}</strong><br><small style="color:var(--gold); font-weight:bold;">${s.nameHi}</small></td>
+            <td>${s.class}</td><td>₹${s.admissionFee}</td>
+            <td>U: <code>${s.studentUsername}</code><br>P: <code>${s.studentPassword}</code></td>
+            <td><button class="btn del" style="padding:4px 8px; font-size:10px;" onclick="purgeStudent('${s.regID}')">Delete</button></td>
+        </tr>`;
+    });
+}
+
+function purgeStudent(rid) {
+    if(confirm("Confirm Student Purge Action?")) {
+        students = students.filter(x => x.regID !== rid);
+        pushStateToCloud().then(() => { renderScholarRegistryLogs(); });
+    }
+}
+
+function renderStudentAttendanceGrid() {
+    const cls = document.getElementById('attClassFilter').value;
+    const dt = document.getElementById('attDate').value; if(!dt) return;
+    const body = document.getElementById('studentAttendanceRosterBody'); body.innerHTML = "";
+    
+    let dayMap = attendanceDb[dt] || {};
+    students.forEach(s => {
+        if(s.class === cls) {
+            let status = dayMap[s.regID] || "Present";
+            body.innerHTML += `<tr>
+                <td>${s.regID}</td><td><strong>${s.name}</strong></td><td>${s.class}</td>
+                <td>
+                    <select class="att-row-sel" data-rid="${s.regID}">
+                        <option value="Present" ${status==='Present'?'selected':''}>🟢 Present</option>
+                        <option value="Absent" ${status==='Absent'?'selected':''}>🔴 Absent</option>
+                        <option value="Leave" ${status==='Leave'?'selected':''}>🟡 Leave</option>
+                    </select>
+                </td>
+            </tr>`;
+        }
+    });
+}
+
+function commitStudentAttendance() {
+    const dt = document.getElementById('attDate').value; if(!dt) return;
+    if(!attendanceDb[dt]) attendanceDb[dt] = {};
+    
+    document.querySelectorAll('.att-row-sel').forEach(sel => {
+        let rid = sel.getAttribute('data-rid'); let val = sel.value;
+        attendanceDb[dt][rid] = val;
+        if(val === "Absent") appendTelemetryLog(`Absent alert scheduled for ${rid} on ${dt}`);
+    });
+    pushStateToCloud().then(() => alert("Attendance logged to Cloud network."));
+}
+
+function toggleReportFilters() {
+    document.getElementById('repClassGroup').style.display = document.getElementById('repType').value === 'student' ? 'flex' : 'none';
+}
+
+function generateAttendanceReport() {
+    const type = document.getElementById('repType').value;
+    const dt = document.getElementById('repDate').value;
+    const cls = document.getElementById('repClass').value;
+    if(!dt) return alert("Select Date");
+    
+    document.getElementById('repDocDate').innerText = dt;
+    const body = document.getElementById('attendanceReportTableBody'); body.innerHTML = "";
+    
+    if(type === 'student') {
+        document.getElementById('repDocTitle').innerText = `STUDENTS ATTENDANCE LOG - ${cls}`;
+        let map = attendanceDb[dt] || {};
+        students.forEach(s => {
+            if(s.class === cls) {
+                body.innerHTML += `<tr><td>${s.regID}</td><td>${s.name}</td><td>${s.class}</td><td>${map[s.regID]||'Not Marked'}</td></tr>`;
+            }
+        });
+    } else {
+        document.getElementById('repDocTitle').innerText = `STAFF ATTENDANCE MATRIX LOG`;
+        let map = staffAttendanceDb[dt] || {};
+        staff.forEach(st => {
+            body.innerHTML += `<tr><td>${st.username}</td><td>${st.name}</td><td>${st.role}</td><td>${map[st.username]||'Not Marked'}</td></tr>`;
+        });
+    }
+}
+
+function loadStudentFeeMatrix() {
+    const idx = document.getElementById('feeStudentSelect').value;
+    if(idx==="") { document.getElementById('feeMatrixBoxWrapper').style.display='none'; return; }
+    document.getElementById('feeMatrixBoxWrapper').style.display='block';
+    
+    const s = students[idx]; const box = document.getElementById('feeGridMatrixBox'); box.innerHTML = "";
+    monthsList.forEach(m => {
+        let state = s.ledger[m] || { paid: false, amt: 0 };
+        box.innerHTML += `<div class="month-pill ${state.paid?'paid':'unpaid'}">${m}<br><b>${state.paid?'₹'+state.amt:'Pending'}</b></div>`;
+    });
+}
+
+function submitFeePayment() {
+    const idx = document.getElementById('feeStudentSelect').value;
+    const amt = Number(document.getElementById('feeTenderAmt').value);
+    const mnt = document.getElementById('feeTargetMonth').value;
+    if(idx==="" || amt <= 0) return alert("Valid credentials inputs needed.");
+    
+    let s = students[idx];
+    s.ledger[mnt] = { paid: true, amt: amt, date: new Date().toLocaleDateString() };
+    
+    feeCollectionLog.push({ regID: s.regID, name: s.name, amt: amt, date: new Date().toISOString().slice(0,10) });
+    pushStateToCloud().then(() => {
+        document.getElementById('feeTenderAmt').value = "";
+        loadStudentFeeMatrix(); updateLiveSystemDashboardMetrics();
+        appendTelemetryLog(`Treasury: Received fee ₹${amt} for ${s.name} [Month: ${mnt}]`);
+        alert("Fee structure synchronized online.");
+    });
+}
+
+function registerStaff() {
+    const name = document.getElementById('staffName').value.trim();
+    const role = document.getElementById('staffRole').value.trim();
+    const username = document.getElementById('staffUser').value.trim();
+    const password = document.getElementById('staffPass').value.trim();
+    if(!name || !username) return alert("Fill data.");
+    
+    staff.push({ name, role, username, password, photo: activePhotoBytes || "https://via.placeholder.com/100" });
+    pushStateToCloud().then(() => {
+        activePhotoBytes = ""; document.getElementById('staffName').value = ""; document.getElementById('staffPreview').style.display='none';
+        renderStaffLogs(); alert("Faculty dynamic profile mapped to system node.");
+    });
+}
+
+function renderStaffLogs() {
+    const body = document.getElementById('staffLogsTableBody'); body.innerHTML = "";
+    staff.forEach(st => {
+        body.innerHTML += `<tr>
+            <td><img src="${st.photo}" style="width:35px; height:35px; border-radius:50%; object-fit:cover;"></td>
+            <td><strong>${st.name}</strong></td><td>${st.role}</td><td><code>${st.username}</code></td><td><code>${st.password}</code></td>
+        </tr>`;
+    });
+}
+
+function renderStaffAttendanceRoster() {
+    const dt = document.getElementById('staffAttDate').value; if(!dt) return;
+    const body = document.getElementById('staffAttendanceRosterBody'); body.innerHTML = "";
+    let map = staffAttendanceDb[dt] || {};
+    staff.forEach(st => {
+        let status = map[st.username] || "Present";
+        body.innerHTML += `<tr>
+            <td>${st.username}</td><td><strong>${st.name}</strong></td><td>${st.role}</td>
+            <td>
+                <select class="staff-att-sel" data-uid="${st.username}">
+                    <option value="Present" ${status==='Present'?'selected':''}>🟢 Present</option>
+                    <option value="Absent" ${status==='Absent'?'selected':''}>🔴 Absent</option>
+                    <option value="Leave" ${status==='Leave'?'selected':''}>🟡 Leave</option>
+                </select>
+            </td>
+        </tr>`;
+    });
+}
+
+function commitStaffAttendance() {
+    const dt = document.getElementById('staffAttDate').value; if(!dt) return;
+    if(!staffAttendanceDb[dt]) staffAttendanceDb[dt] = {};
+    document.querySelectorAll('.staff-att-sel').forEach(sel => {
+        staffAttendanceDb[dt][sel.getAttribute('data-uid')] = sel.value;
+    });
+    pushStateToCloud().then(() => alert("Staff roster updated on network grid."));
+}
+
+function compileIDCards(mode) {
+    const space = document.getElementById('idCardsRenderSpaceBox'); space.innerHTML = "";
+    let list = mode==='student'? students : staff;
+    list.forEach(x => {
+        space.innerHTML += `<div class="premium-id-card ${mode==='staff'?'staff-card':''}">
+            <h3 style="color:var(--royal); text-align:center;">SHAN INTER COLLEGE</h3>
+            <img class="id-card-photo" src="${x.photo}">
+            <div style="width:100%; font-size:12px; padding:0 10px;">
+                <p><b>NAME:</b> ${x.name}</p>
+                <p><b>${mode==='student'?'REG ID':'ROLE'}:</b> ${mode==='student'?x.regID:x.role}</p>
+            </div>
+            <small style="background:#f1f5f9; width:100%; text-align:center; padding:5px;">SYSTEM CLOUD SECURED</small>
+        </div>`;
+    });
+}
+
+function initAdmitCardGrid() {
+    document.getElementById('admitScheduleInputsContainer').style.display='block';
+    const rows = document.getElementById('admitScheduleInputRows'); rows.innerHTML = "";
+    coreSubjects.forEach(sub => {
+        rows.innerHTML += `<tr><td><b>${sub}</b></td><td><input type="text" class="ad-date" value="15-05-2026"></td><td><input type="text" class="ad-time" value="09:00 AM"></td></tr>`;
+    });
+}
+
+function generateAdmitCardPrint() {
+    const idx = document.getElementById('admitStudentSelect').value; if(idx==="") return;
+    const s = students[idx];
+    document.getElementById('admitDocHeaderTitle').innerText = document.getElementById('admitExamTitle').value;
+    document.getElementById('admitDocReg').innerText = s.regID; document.getElementById('admitDocRoll').innerText = s.roll;
+    document.getElementById('admitDocNameEn').innerText = s.name; document.getElementById('admitDocNameHi').innerText = s.nameHi;
+    document.getElementById('admitDocFather').innerText = s.father; document.getElementById('admitDocClass').innerText = s.class;
+    document.getElementById('admitDocPhoto').src = s.photo;
+    
+    const body = document.getElementById('admitDocTableBody'); body.innerHTML = "";
+    const dates = document.querySelectorAll('.ad-date'); const times = document.querySelectorAll('.ad-time');
+    coreSubjects.forEach((sub, i) => {
+        body.innerHTML += `<tr><td>${sub}</td><td>${dates[i].value}</td><td>${times[i].value}</td></tr>`;
+    });
+}
+
+function loadMarksheetScores() {
+    const idx = document.getElementById('marksheetStudentSelect').value;
+    const term = document.getElementById('marksheetExamTerm').value;
+    if(idx==="") { document.getElementById('marksheetInputsArea').style.display='none'; return; }
+    document.getElementById('marksheetInputsArea').style.display='block';
+    
+    const s = students[idx]; const body = document.getElementById('marksheetInputRows'); body.innerHTML = "";
+    let saved = (marksheetDb[s.regID] && marksheetDb[s.regID][term]) ? marksheetDb[s.regID][term] : {};
+    
+    coreSubjects.forEach(sub => {
+        let score = saved[sub] || { max: 100, th: 0, pr: 0 };
+        body.innerHTML += `<tr><td><b>${sub}</b></td><td><input type="number" class="m-cap" value="${score.max}"></td><td><input type="number" class="m-t" value="${score.th}"></td><td><input type="number" class="m-p" value="${score.pr}"></td></tr>`;
+    });
+}
+
+function saveMarksheetScores() {
+    const idx = document.getElementById('marksheetStudentSelect').value;
+    const term = document.getElementById('marksheetExamTerm').value; if(idx==="") return;
+    const s = students[idx];
+    
+    if(!marksheetDb[s.regID]) marksheetDb[s.regID] = {};
+    marksheetDb[s.regID][term] = {};
+    
+    const caps = document.querySelectorAll('.m-cap'); const ths = document.querySelectorAll('.m-t'); const prs = document.querySelectorAll('.m-p');
+    coreSubjects.forEach((sub, i) => {
+        marksheetDb[s.regID][term][sub] = { max: Number(caps[i].value), th: Number(ths[i].value), pr: Number(prs[i].value) };
+    });
+    pushStateToCloud().then(() => alert("Academic scores safely uploaded to online cloud database."));
+}
+
+function renderPrintableMarksheet() {
+    const idx = document.getElementById('marksheetStudentSelect').value;
+    const term = document.getElementById('marksheetExamTerm').value; if(idx==="") return;
+    const s = students[idx];
+    
+    document.getElementById('mSheetTermHeader').innerText = term.toUpperCase() + " EVALUATION MARKSHEET";
+    document.getElementById('mSheetReg').innerText = s.regID; document.getElementById('mSheetName').innerText = s.name;
+    document.getElementById('mSheetClass').innerText = s.class; document.getElementById('mSheetRoll').innerText = s.roll;
+    document.getElementById('mSheetPhoto').src = s.photo;
+    
+    const rows = document.getElementById('mSheetTableRows'); rows.innerHTML = "";
+    let data = (marksheetDb[s.regID] && marksheetDb[s.regID][term]) ? marksheetDb[s.regID][term] : {};
+    let gMax = 0, gSec = 0;
+    
+    coreSubjects.forEach(sub => {
+        let score = data[sub] || { max: 100, th: 0, pr: 0 };
+        let tot = score.th + score.pr; gMax += score.max; gSec += tot;
+        rows.innerHTML += `<tr><td>${sub}</td><td>${score.max}</td><td>${score.th}</td><td>${score.pr}</td><td>${tot}</td></tr>`;
+    });
+    
+    document.getElementById('mSheetGrandTotal').innerText = `${gSec} / ${gMax}`;
+    document.getElementById('mSheetPercentage').innerText = ((gSec/gMax)*100).toFixed(1) + "%";
+}
+
+function compileCertificate(type, lang) {
+    const idx = document.getElementById('certStudentSelect').value; if(idx==="") return;
+    const s = students[idx];
+    const box = document.getElementById('certBodyContentBox');
+    if(lang === 'EN') {
+        box.innerHTML = `<h2 style="text-align:center;">${type === 'TC'?'TRANSFER CERTIFICATE':'CHARACTER CERTIFICATE'}</h2><br><p>This is to certify that <b>${s.name.toUpperCase()}</b> Child of <b>${s.father}</b> was a bonafide scholar of Shan Inter College mapped in <b>${s.class}</b>.</p>`;
+    } else {
+        box.innerHTML = `<h2 style="text-align:center;">${type === 'TC'?'स्थानांतरण प्रमाण पत्र':'चरित्र प्रमाण पत्र'}</h2><br><p>प्रमाणित किया जाता है कि छात्र/छात्रा <b>${s.nameHi}</b> आत्मज श्री <b>${s.father}</b> हमारे विद्यालय की कक्षा <b>${s.class}</b> का नियमित विद्यार्थी रहा है।</p>`;
+    }
+}
+
+function deployNotice() {
+    const val = document.getElementById('noticeMsgInput').value.trim(); if(!val) return;
+    institutionalNotices.push({ txt: val, stamp: new Date().toLocaleString() });
+    pushStateToCloud().then(() => {
+        document.getElementById('noticeMsgInput').value = ""; renderNotices();
+    });
+}
+
+function renderNotices() {
+    const admin = document.getElementById('adminNoticeLogContainer');
+    const student = document.getElementById('studentNoticeDisplayContainer');
+    if(admin) admin.innerHTML = ""; if(student) student.innerHTML = "";
+    
+    institutionalNotices.forEach(n => {
+        let template = `<div style="background:#f8fafc; padding:10px; margin-bottom:8px; border-left:4px solid var(--accent);"><p>${n.txt}</p><small>${n.stamp}</small></div>`;
+        if(admin) admin.innerHTML = template + admin.innerHTML;
+        if(student) student.innerHTML = template + student.innerHTML;
+    });
+}
+
+function updateAdminSecurity() {
+    const u = document.getElementById('cfgAdminUser').value.trim();
+    const p = document.getElementById('cfgAdminPass').value.trim();
+    if(u && p) {
+        sysAdminUser = u; sysAdminPass = p;
+        pushStateToCloud().then(() => alert("Master Credentials Synced Globally."));
+    }
+}
+
+function updateLiveSystemDashboardMetrics() {
+    document.getElementById('lblTotalStudents').innerText = students.length;
+    document.getElementById('lblTotalStaff').innerText = staff.length;
+    
+    let strDate = new Date().toISOString().slice(0,10); let sum = 0;
+    feeCollectionLog.forEach(x => { if(x.date === strDate) sum += Number(x.amt); });
+    document.getElementById('lblTodayFees').innerText = "₹" + sum;
+}
+
+function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar button').forEach(b => b.classList.remove('active-nav'));
+    
+    const target = document.getElementById(id); if(target) target.classList.add('active');
+    const nav = document.getElementById('nav-' + id); if(nav) nav.classList.add('active-nav');
+    
+    document.getElementById('sidebar').classList.remove('mobile-open');
+    
+    // Core drop downs updates synchronization mapping
+    const menus = ['feeStudentSelect', 'marksheetStudentSelect', 'admitStudentSelect', 'certStudentSelect'];
+    menus.forEach(mId => {
+        const el = document.getElementById(mId); if(!el) return;
+        let old = el.value; el.innerHTML = '<option value="">Select Target Scholar...</option>';
+        students.forEach((s, i) => el.innerHTML += `<option value="${i}">${s.name} (${s.class})</option>`);
+        el.value = old;
+    });
+    
+    const attFilter = document.getElementById('attClassFilter');
+    const repFilter = document.getElementById('repClass');
+    if(attFilter && attFilter.innerHTML === "") {
+        const classes = ["NC","LKG","UKG","Class 1","Class 2","Class 3","Class 4","Class 5","Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12"];
+        classes.forEach(c => {
+            attFilter.innerHTML += `<option value="${c}">${c}</option>`;
+            repFilter.innerHTML += `<option value="${c}">${c}</option>`;
+        });
+    }
+    
+    if(id === 'dashboard') updateLiveSystemDashboardMetrics();
+    if(id === 'students') renderScholarRegistryLogs();
+    if(id === 'attendance') renderStudentAttendanceGrid();
+    if(id === 'fees') loadStudentFeeMatrix();
+    if(id === 'staff') renderStaffLogs();
+    if(id === 'staffAttendance') renderStaffAttendanceRoster();
+    if(id === 'notices' || id === 'studentDashboardPage') renderNotices();
+}
+
+// AUTO LIFECYCLE RUN ENTRYPOINT
+window.onload = async function() {
+    await pullStateFromCloud();
+};
+</script>
+</body>
+</html>
